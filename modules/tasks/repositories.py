@@ -1,9 +1,10 @@
 from .models import Task
+from core.interfaces import BaseRepository
 
 
-class TaskRepository:
+class TaskRepository(BaseRepository):
     """The only place in the module that talks to the database."""
-
+    # ... the five methods stay exactly as they were
     def get_all(self):
         return Task.objects.all()
 

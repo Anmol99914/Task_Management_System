@@ -7,6 +7,8 @@ from .exceptions import InvalidTaskOperationError, TaskNotFoundError
 from .serializers import TaskSerializer
 from .services import TaskService
 
+from .repositories import TaskRepository
+
 
 def handle_task_errors(func):
     """Translate domain exceptions into HTTP responses (written once)."""
@@ -24,8 +26,8 @@ def handle_task_errors(func):
 
 
 class TaskViewSet(viewsets.ViewSet):
-    lookup_value_regex = "[0-9]+"  # only numeric ids reach the view
-    service = TaskService()
+    lookup_value_regex = "[0-9]+"
+    service = TaskService(repository=TaskRepository())
 
     def list(self, request):
         tasks = self.service.list_tasks()
