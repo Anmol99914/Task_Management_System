@@ -27,6 +27,7 @@ def handle_task_errors(func):
 
 class TaskViewSet(viewsets.ViewSet):
     lookup_value_regex = "[0-9]+"
+    serializer_class = TaskSerializer  # lets the browsable API render a form
     service = TaskService(repository=TaskRepository())
 
     def list(self, request):

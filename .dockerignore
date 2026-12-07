@@ -1,0 +1,8 @@
+tms/
+.git/
+__pycache__/
+*.pyc
+db.sqlite3
+.idea/
+.vscode/
+.env
