@@ -21,6 +21,13 @@ class Task(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    category = models.ForeignKey(
+    "categories.Category",
+    null=True,
+    blank=True,
+    on_delete=models.SET_NULL,
+    related_name="tasks",
+)
 
     class Meta:
         ordering = ["-created_at"]

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'modules.tasks',
     'rest_framework',
+    'modules.categories',
 ]
 
 MIDDLEWARE = [
