@@ -8,3 +8,6 @@ class AttachmentSerializer(serializers.ModelSerializer):
         model = Attachment
         fields = ["id", "task", "file", "original_name", "content_type", "size", "uploaded_at"]
         read_only_fields = fields
+
+class AttachmentUploadSerializer(serializers.Serializer):
+    file = serializers.FileField()

@@ -5,11 +5,14 @@ from rest_framework.views import APIView
 from .repositories import CategoryRepository
 from .serializers import CategorySerializer
 from .services import CategoryNotFound, CategoryService
-
+from rest_framework.generics import GenericAPIView
+from .models import Category
 service = CategoryService(CategoryRepository())
 
 
-class CategoryListCreateView(APIView):
+class CategoryListCreateView(GenericAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
     def get(self, request):
         categories = service.list_categories()
         return Response(CategorySerializer(categories, many=True).data)

@@ -5,11 +5,14 @@ from core.interfaces import BaseRepository
 class TaskRepository(BaseRepository):
     """The only place in the module that talks to the database."""
     # ... the five methods stay exactly as they were
-    def get_all(self):
-        return Task.objects.all()
+    def _base_queryset(self):
+        return Task.objects.select_related("category").prefetch_related("attachments")
 
-    def get_by_id(self, task_id):
-        return Task.objects.filter(pk=task_id).first()
+    def get_all(self):
+        return self._base_queryset()
+
+    def get_by_id(self, pk):
+        return self._base_queryset().filter(pk=pk).first()
 
     def create(self, **data):
         return Task.objects.create(**data)

@@ -11,6 +11,8 @@ services:
       retries: 10
 
   web:
+    volumes:
+      - media_data:/app/media   # use your actual WORKDIR path
     build: .
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     ports:
@@ -21,4 +23,5 @@ services:
         condition: service_healthy
 
 volumes:
+  media_data:
   postgres_data:

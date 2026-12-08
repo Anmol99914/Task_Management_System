@@ -4,7 +4,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .repositories import AttachmentRepository
-from .serializers import AttachmentSerializer
+from .serializers import AttachmentSerializer, AttachmentUploadSerializer
+from .models import Attachment
 from .services import (
     AttachmentNotFound,
     AttachmentService,
@@ -13,10 +14,14 @@ from .services import (
     UnsupportedFileType,
 )
 
+from rest_framework.generics import GenericAPIView
+
 service = AttachmentService(AttachmentRepository())
 
 
-class TaskAttachmentsView(APIView):
+class TaskAttachmentsView(GenericAPIView):
+    queryset = Attachment.objects.none()
+    serializer_class = AttachmentUploadSerializer
     parser_classes = [MultiPartParser, FormParser]
 
     def get(self, request, task_id):
@@ -28,12 +33,9 @@ class TaskAttachmentsView(APIView):
         return Response(data)
 
     def post(self, request, task_id):
-        uploaded = request.FILES.get("file")
-        if uploaded is None:
-            return Response(
-                {"detail": "No file provided. Send it as form-data with key 'file'."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)  # missing file -> 400
+        uploaded = serializer.validated_data["file"]
         try:
             attachment = service.upload(task_id, uploaded)
         except TaskNotFound as exc:
@@ -44,7 +46,6 @@ class TaskAttachmentsView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
         data = AttachmentSerializer(attachment, context={"request": request}).data
         return Response(data, status=status.HTTP_201_CREATED)
-
 
 class AttachmentDetailView(APIView):
     def delete(self, request, pk):
